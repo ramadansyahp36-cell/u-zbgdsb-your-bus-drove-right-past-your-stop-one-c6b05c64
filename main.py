@@ -21,7 +21,15 @@ SENTENCE = (
 
 
 def main() -> int:
-    out_path = sys.argv[1] if len(sys.argv) > 1 else "/output/entry.txt"
+    # The harness mounts /output; grade-local's process driver instead
+    # hands the directory over as MAKEFUN_OUTPUT_DIR. An explicit
+    # argument wins over both, which is how the local tests run it.
+    if len(sys.argv) > 1:
+        out_path = sys.argv[1]
+    elif os.environ.get("MAKEFUN_OUTPUT_DIR"):
+        out_path = os.path.join(os.environ["MAKEFUN_OUTPUT_DIR"], "entry.txt")
+    else:
+        out_path = "/output/entry.txt"
     text = SENTENCE
     # Gate checks, mirroring the bounty rules.
     if not 1 <= len(text) <= 280:
